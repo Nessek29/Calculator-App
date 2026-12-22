@@ -1,0 +1,7 @@
+{
+  "name": "calculator-app",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}

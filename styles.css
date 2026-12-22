@@ -59,10 +59,6 @@ body.dark-theme .calculator-header h1 {
     color: #fff;
 }
 
-.theme-toggle {
-    position: relative;
-}
-
 .theme-btn {
     background: #6366f1;
     border: none;
@@ -75,6 +71,8 @@ body.dark-theme .calculator-header h1 {
     display: flex;
     align-items: center;
     justify-content: center;
+    font-size: 1.2rem;
+    line-height: 1;
 }
 
 .theme-btn:hover {
@@ -103,7 +101,7 @@ body.dark-theme .display {
     min-height: 20px;
     text-align: right;
     margin-bottom: 5px;
-    word-wrap: break-word;
+    overflow-wrap: anywhere;
 }
 
 body.dark-theme .display-expression {
@@ -116,7 +114,7 @@ body.dark-theme .display-expression {
     color: #1f2937;
     text-align: right;
     min-height: 40px;
-    word-wrap: break-word;
+    overflow-wrap: anywhere;
 }
 
 body.dark-theme .display-result {
@@ -181,23 +179,23 @@ body.dark-theme .btn-number:hover {
 }
 
 .btn-equals {
-    background: #10b981;
+    background: #047857;
     color: white;
     grid-column: span 1;
 }
 
 .btn-equals:hover {
-    background: #059669;
+    background: #065f46;
     transform: translateY(-2px);
 }
 
 .btn-clear {
-    background: #ef4444;
+    background: #dc2626;
     color: white;
 }
 
 .btn-clear:hover {
-    background: #dc2626;
+    background: #b91c1c;
     transform: translateY(-2px);
 }
 
@@ -233,13 +231,13 @@ body.dark-theme .history-section {
     border-color: #374151;
 }
 
-.history-section h3 {
+.history-section h2 {
     color: #1f2937;
     margin-bottom: 15px;
     font-size: 1.1rem;
 }
 
-body.dark-theme .history-section h3 {
+body.dark-theme .history-section h2 {
     color: #fff;
 }
 
@@ -250,6 +248,12 @@ body.dark-theme .history-section h3 {
 }
 
 .history-item {
+    display: block;
+    width: 100%;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    border: none;
     background: #f8fafc;
     border-radius: 8px;
     padding: 10px;
@@ -264,6 +268,12 @@ body.dark-theme .history-item {
 
 .history-item:hover {
     transform: translateX(5px);
+}
+
+.history-expression,
+.history-result {
+    display: block;
+    overflow-wrap: anywhere;
 }
 
 .history-expression {
@@ -288,13 +298,13 @@ body.dark-theme .history-result {
 
 .no-history {
     text-align: center;
-    color: #9ca3af;
+    color: #64748b;
     font-style: italic;
     padding: 20px;
 }
 
 body.dark-theme .no-history {
-    color: #6b7280;
+    color: #9ca3af;
 }
 
 /* Scrollbar Styling */
@@ -354,7 +364,7 @@ body.dark-theme .history-list::-webkit-scrollbar-track {
 
 /* Error state */
 .error {
-    color: #ef4444 !important;
+    color: #dc2626 !important;
     animation: shake 0.5s ease-in-out;
 }
 
@@ -362,4 +372,27 @@ body.dark-theme .history-list::-webkit-scrollbar-track {
     0%, 100% { transform: translateX(0); }
     25% { transform: translateX(-5px); }
     75% { transform: translateX(5px); }
+}
+
+body.dark-theme .display-result.error {
+    color: #f87171 !important;
+}
+
+/* Keyboard focus */
+button:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 2px;
+}
+
+.history-item:focus-visible {
+    outline-offset: -3px; /* the list would cut it off outside */
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }

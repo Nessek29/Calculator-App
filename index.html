@@ -3,65 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A calculator with live results, history, keyboard support and a dark theme.">
     <title>Modern Calculator</title>
     <link rel="stylesheet" href="styles.css">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body>
-    <div class="calculator-container">
+    <main class="calculator-container">
         <div class="calculator">
             <div class="calculator-header">
                 <h1>Modern Calculator</h1>
-                <div class="theme-toggle">
-                    <button id="themeBtn" class="theme-btn">
-                        <i class="fas fa-moon"></i>
-                    </button>
-                </div>
+                <button type="button" id="themeBtn" class="theme-btn" aria-label="Switch to dark theme">☾</button>
             </div>
-            
+
             <div class="display">
                 <div class="display-expression" id="expression">0</div>
-                <div class="display-result" id="result">0</div>
+                <div class="display-result" id="result" role="status">0</div>
             </div>
-            
+
             <div class="buttons">
-                <button class="btn btn-clear" onclick="clearAll()">C</button>
-                <button class="btn btn-clear" onclick="clearEntry()">CE</button>
-                <button class="btn btn-operator" onclick="deleteLast()">
-                    <i class="fas fa-backspace"></i>
-                </button>
-                <button class="btn btn-operator" onclick="appendToExpression('/')">/</button>
-                
-                <button class="btn btn-number" onclick="appendToExpression('7')">7</button>
-                <button class="btn btn-number" onclick="appendToExpression('8')">8</button>
-                <button class="btn btn-number" onclick="appendToExpression('9')">9</button>
-                <button class="btn btn-operator" onclick="appendToExpression('*')">×</button>
-                
-                <button class="btn btn-number" onclick="appendToExpression('4')">4</button>
-                <button class="btn btn-number" onclick="appendToExpression('5')">5</button>
-                <button class="btn btn-number" onclick="appendToExpression('6')">6</button>
-                <button class="btn btn-operator" onclick="appendToExpression('-')">-</button>
-                
-                <button class="btn btn-number" onclick="appendToExpression('1')">1</button>
-                <button class="btn btn-number" onclick="appendToExpression('2')">2</button>
-                <button class="btn btn-number" onclick="appendToExpression('3')">3</button>
-                <button class="btn btn-operator" onclick="appendToExpression('+')">+</button>
-                
-                <button class="btn btn-number btn-zero" onclick="appendToExpression('0')">0</button>
-                <button class="btn btn-number" onclick="appendToExpression('.')">.</button>
-                <button class="btn btn-equals" onclick="calculate()">=</button>
+                <button type="button" class="btn btn-clear" data-key="clear" aria-label="Clear all">C</button>
+                <button type="button" class="btn btn-clear" data-key="entry" aria-label="Clear entry">CE</button>
+                <button type="button" class="btn btn-operator" data-key="delete" aria-label="Delete last character">⌫</button>
+                <button type="button" class="btn btn-operator" data-key="/" aria-label="Divide">÷</button>
+
+                <button type="button" class="btn btn-number" data-key="7">7</button>
+                <button type="button" class="btn btn-number" data-key="8">8</button>
+                <button type="button" class="btn btn-number" data-key="9">9</button>
+                <button type="button" class="btn btn-operator" data-key="*" aria-label="Multiply">×</button>
+
+                <button type="button" class="btn btn-number" data-key="4">4</button>
+                <button type="button" class="btn btn-number" data-key="5">5</button>
+                <button type="button" class="btn btn-number" data-key="6">6</button>
+                <button type="button" class="btn btn-operator" data-key="-" aria-label="Subtract">−</button>
+
+                <button type="button" class="btn btn-number" data-key="1">1</button>
+                <button type="button" class="btn btn-number" data-key="2">2</button>
+                <button type="button" class="btn btn-number" data-key="3">3</button>
+                <button type="button" class="btn btn-operator" data-key="+" aria-label="Add">+</button>
+
+                <button type="button" class="btn btn-number btn-zero" data-key="0">0</button>
+                <button type="button" class="btn btn-number" data-key="." aria-label="Decimal point">.</button>
+                <button type="button" class="btn btn-equals" data-key="=" aria-label="Equals">=</button>
             </div>
-            
+
             <div class="history-section">
-                <h3>History</h3>
-                <div class="history-list" id="historyList">
-                    <p class="no-history">No calculations yet</p>
-                </div>
-                <button class="btn btn-clear-history" onclick="clearHistory()">Clear History</button>
+                <h2>History</h2>
+                <div class="history-list" id="historyList"></div>
+                <button type="button" class="btn btn-clear-history" id="clearHistory">Clear History</button>
             </div>
         </div>
-    </div>
-    
+    </main>
+
+    <script src="calculator.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

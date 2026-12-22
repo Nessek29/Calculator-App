@@ -1,336 +1,175 @@
-// Calculator state
-let currentExpression = '0';
-let currentResult = '0';
-let history = [];
+// The page: buttons, keyboard, history and theme. The maths lives in calculator.js.
+const HISTORY_KEY = 'calculator-history';
+const THEME_KEY = 'calculator-theme';
+const MAX_HISTORY = 20;
 
-// DOM elements
 const expressionDisplay = document.getElementById('expression');
 const resultDisplay = document.getElementById('result');
 const historyList = document.getElementById('historyList');
 const themeBtn = document.getElementById('themeBtn');
 
-// Initialize calculator
-document.addEventListener('DOMContentLoaded', function() {
-    loadHistory();
-    updateDisplay();
-    setupKeyboardSupport();
-});
+let expression = '0';
+let justCalculated = false; // after "=", a digit starts a new calculation
+let history = loadHistory();
 
-// Theme toggle functionality
-themeBtn.addEventListener('click', function() {
-    document.body.classList.toggle('dark-theme');
-    const icon = this.querySelector('i');
-    icon.classList.toggle('fa-moon');
-    icon.classList.toggle('fa-sun');
-    
-    // Save theme preference
-    localStorage.setItem('calculator-theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
-});
-
-// Load saved theme
-const savedTheme = localStorage.getItem('calculator-theme');
-if (savedTheme === 'dark') {
-    document.body.classList.add('dark-theme');
-    const icon = themeBtn.querySelector('i');
-    icon.classList.remove('fa-moon');
-    icon.classList.add('fa-sun');
-}
-
-// Append to expression
-function appendToExpression(value) {
-    // Add button press animation
-    event.target.classList.add('btn-pressed');
-    setTimeout(() => {
-        event.target.classList.remove('btn-pressed');
-    }, 100);
-
-    // Handle different input types
-    if (value === '.' && currentExpression.includes('.')) {
-        return; // Prevent multiple decimal points
-    }
-    
-    if (currentExpression === '0' && value !== '.') {
-        currentExpression = value;
-    } else {
-        currentExpression += value;
-    }
-    
-    updateDisplay();
-    calculateResult();
-}
-
-// Calculate result in real-time
-function calculateResult() {
+// Storage can be turned off (private windows), so the calculator must work without it.
+function save(key, value) {
     try {
-        if (currentExpression === '0' || currentExpression === '') {
-            currentResult = '0';
-            return;
-        }
-        
-        // Replace display symbols with calculation symbols
-        let expression = currentExpression.replace(/×/g, '*');
-        
-        // Validate expression
-        if (isValidExpression(expression)) {
-            const result = Function('"use strict"; return (' + expression + ')')();
-            currentResult = formatNumber(result);
-        } else {
-            currentResult = 'Error';
-        }
-    } catch (error) {
-        currentResult = 'Error';
+        localStorage.setItem(key, value);
+    } catch {
+        // Nothing to do: it just won't be remembered
     }
-    
+}
+
+function load(key) {
+    try {
+        return localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+}
+
+function updateDisplay(result = Calculator.preview(expression)) {
+    expressionDisplay.textContent = Calculator.toDisplay(expression);
+    resultDisplay.textContent = Calculator.toDisplay(result);
+}
+
+function press(key) {
+    resultDisplay.classList.remove('error');
+    if (key === '=') return calculate();
+
+    if (key === 'clear') {
+        expression = '0';
+    } else if (key === 'entry') {
+        expression = Calculator.clearEntry(expression);
+    } else if (key === 'delete') {
+        expression = Calculator.deleteLast(expression);
+    } else {
+        const startsNewNumber = /[\d.]/.test(key);
+        expression = Calculator.append(justCalculated && startsNewNumber ? '0' : expression, key);
+    }
+    justCalculated = false;
     updateDisplay();
 }
 
-// Validate mathematical expression
-function isValidExpression(expr) {
-    // Basic validation for mathematical expressions
-    const validChars = /^[0-9+\-*/.()\s]+$/;
-    return validChars.test(expr) && expr.length > 0;
-}
-
-// Format number for display
-function formatNumber(num) {
-    if (isNaN(num) || !isFinite(num)) {
-        return 'Error';
-    }
-    
-    // Handle very large or very small numbers
-    if (Math.abs(num) > 1e15 || (Math.abs(num) < 1e-10 && num !== 0)) {
-        return num.toExponential(6);
-    }
-    
-    // Format as integer if it's a whole number
-    if (num % 1 === 0) {
-        return num.toString();
-    }
-    
-    // Format with appropriate decimal places
-    return parseFloat(num.toPrecision(10)).toString();
-}
-
-// Calculate final result
 function calculate() {
-    try {
-        if (currentExpression === '0' || currentExpression === '') {
-            return;
-        }
-        
-        // Replace display symbols with calculation symbols
-        let expression = currentExpression.replace(/×/g, '*');
-        
-        if (isValidExpression(expression)) {
-            const result = Function('"use strict"; return (' + expression + ')')();
-            const formattedResult = formatNumber(result);
-            
-            // Add to history
-            addToHistory(currentExpression, formattedResult);
-            
-            // Update displays
-            currentExpression = formattedResult;
-            currentResult = formattedResult;
-            updateDisplay();
-        } else {
-            showError();
-        }
-    } catch (error) {
-        showError();
-    }
-}
+    if (expression === '0' || justCalculated) return;
 
-// Show error state
-function showError() {
-    resultDisplay.classList.add('error');
-    currentResult = 'Error';
-    updateDisplay();
-    
-    setTimeout(() => {
-        resultDisplay.classList.remove('error');
-    }, 1000);
-}
-
-// Clear all
-function clearAll() {
-    currentExpression = '0';
-    currentResult = '0';
-    updateDisplay();
-}
-
-// Clear entry
-function clearEntry() {
-    if (currentExpression.length > 1) {
-        currentExpression = currentExpression.slice(0, -1);
-    } else {
-        currentExpression = '0';
-    }
-    updateDisplay();
-    calculateResult();
-}
-
-// Delete last character
-function deleteLast() {
-    if (currentExpression.length > 1) {
-        currentExpression = currentExpression.slice(0, -1);
-    } else {
-        currentExpression = '0';
-    }
-    updateDisplay();
-    calculateResult();
-}
-
-// Update display
-function updateDisplay() {
-    expressionDisplay.textContent = currentExpression;
-    resultDisplay.textContent = currentResult;
-}
-
-// Add to history
-function addToHistory(expression, result) {
-    const historyItem = {
-        expression: expression,
-        result: result,
-        timestamp: new Date()
-    };
-    
-    history.unshift(historyItem);
-    
-    // Keep only last 20 calculations
-    if (history.length > 20) {
-        history = history.slice(0, 20);
-    }
-    
-    saveHistory();
-    updateHistoryDisplay();
-}
-
-// Update history display
-function updateHistoryDisplay() {
-    if (history.length === 0) {
-        historyList.innerHTML = '<p class="no-history">No calculations yet</p>';
+    const result = Calculator.evaluate(expression);
+    if (result.error) {
+        updateDisplay(result.error);
+        resultDisplay.classList.add('error');
         return;
     }
-    
-    historyList.innerHTML = history.map(item => `
-        <div class="history-item" onclick="useHistoryResult('${item.result}')">
-            <div class="history-expression">${item.expression}</div>
-            <div class="history-result">= ${item.result}</div>
-        </div>
-    `).join('');
-}
 
-// Use history result
-function useHistoryResult(result) {
-    currentExpression = result;
-    currentResult = result;
+    const answer = Calculator.formatNumber(result.value);
+    history = [{ expression, result: answer }, ...history].slice(0, MAX_HISTORY);
+    saveHistory();
+    expression = answer;
+    justCalculated = true;
     updateDisplay();
 }
 
-// Clear history
-function clearHistory() {
-    history = [];
-    saveHistory();
-    updateHistoryDisplay();
-}
-
-// Save history to localStorage
-function saveHistory() {
-    localStorage.setItem('calculator-history', JSON.stringify(history));
-}
-
-// Load history from localStorage
+// History
 function loadHistory() {
-    const savedHistory = localStorage.getItem('calculator-history');
-    if (savedHistory) {
-        try {
-            history = JSON.parse(savedHistory);
-            updateHistoryDisplay();
-        } catch (error) {
-            history = [];
-        }
+    try {
+        const saved = JSON.parse(load(HISTORY_KEY));
+        if (!Array.isArray(saved)) return [];
+        return saved
+            .filter((item) => item && typeof item.expression === 'string' && typeof item.result === 'string'
+                && !Calculator.evaluate(item.result).error)
+            .slice(0, MAX_HISTORY);
+    } catch {
+        return []; // damaged data: start again rather than break the page
     }
 }
 
-// Keyboard support
-function setupKeyboardSupport() {
-    document.addEventListener('keydown', function(event) {
-        // Prevent default behavior for calculator keys
-        if (isCalculatorKey(event.key)) {
-            event.preventDefault();
-        }
-        
-        // Handle number keys
-        if (event.key >= '0' && event.key <= '9') {
-            appendToExpression(event.key);
-        }
-        
-        // Handle decimal point
-        if (event.key === '.') {
-            appendToExpression('.');
-        }
-        
-        // Handle operators
-        if (event.key === '+') {
-            appendToExpression('+');
-        }
-        if (event.key === '-') {
-            appendToExpression('-');
-        }
-        if (event.key === '*') {
-            appendToExpression('×');
-        }
-        if (event.key === '/') {
-            appendToExpression('/');
-        }
-        
-        // Handle equals
-        if (event.key === 'Enter' || event.key === '=') {
-            calculate();
-        }
-        
-        // Handle clear
-        if (event.key === 'Escape') {
-            clearAll();
-        }
-        
-        // Handle backspace
-        if (event.key === 'Backspace') {
-            deleteLast();
-        }
-    });
+function saveHistory() {
+    save(HISTORY_KEY, JSON.stringify(history));
+    showHistory();
 }
 
-// Check if key is used by calculator
-function isCalculatorKey(key) {
-    const calculatorKeys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 
-                           '+', '-', '*', '/', '.', 'Enter', '=', 'Escape', 'Backspace'];
-    return calculatorKeys.includes(key);
+function showHistory() {
+    historyList.replaceChildren();
+    if (history.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'no-history';
+        empty.textContent = 'No calculations yet';
+        historyList.append(empty);
+        return;
+    }
+    for (const item of history) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'history-item';
+        button.title = 'Use this answer';
+
+        const sum = document.createElement('span');
+        sum.className = 'history-expression';
+        sum.textContent = Calculator.toDisplay(item.expression);
+
+        const answer = document.createElement('span');
+        answer.className = 'history-result';
+        answer.textContent = '= ' + Calculator.toDisplay(item.result);
+
+        button.append(sum, answer);
+        button.addEventListener('click', () => {
+            expression = item.result;
+            justCalculated = true;
+            resultDisplay.classList.remove('error');
+            updateDisplay();
+        });
+        historyList.append(button);
+    }
 }
 
-// Add visual feedback for button presses
-document.addEventListener('DOMContentLoaded', function() {
-    const buttons = document.querySelectorAll('.btn');
-    buttons.forEach(button => {
-        button.addEventListener('click', function() {
-            this.classList.add('btn-pressed');
-            setTimeout(() => {
-                this.classList.remove('btn-pressed');
-            }, 100);
-        });
-    });
+document.getElementById('clearHistory').addEventListener('click', () => {
+    history = [];
+    saveHistory();
 });
 
-// Add hover effects
-document.addEventListener('DOMContentLoaded', function() {
-    const buttons = document.querySelectorAll('.btn');
-    buttons.forEach(button => {
-        button.addEventListener('mouseenter', function() {
-            this.style.transform = 'translateY(-2px)';
-        });
-        
-        button.addEventListener('mouseleave', function() {
-            this.style.transform = 'translateY(0)';
-        });
-    });
+// Theme
+function setTheme(dark) {
+    document.body.classList.toggle('dark-theme', dark);
+    themeBtn.textContent = dark ? '☀' : '☾';
+    themeBtn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+}
+
+themeBtn.addEventListener('click', () => {
+    const dark = !document.body.classList.contains('dark-theme');
+    setTheme(dark);
+    save(THEME_KEY, dark ? 'dark' : 'light');
 });
+
+// Buttons
+const keyButtons = document.querySelectorAll('[data-key]');
+keyButtons.forEach((button) => {
+    button.addEventListener('click', () => press(button.dataset.key));
+});
+
+// Keyboard
+const KEYBOARD = {
+    Enter: '=', '=': '=', Escape: 'clear', Delete: 'entry', Backspace: 'delete', ',': '.', x: '*', X: '*'
+};
+
+document.addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return; // leave Ctrl+C, zoom etc. alone
+
+    const key = KEYBOARD[event.key] || (/^[\d.+\-*/]$/.test(event.key) ? event.key : null);
+    if (!key) return;
+
+    // Enter on a button reached with Tab should press that button
+    const onButton = document.activeElement instanceof HTMLButtonElement;
+    if (event.key === 'Enter' && onButton && document.activeElement.matches(':focus-visible')) return;
+
+    event.preventDefault();
+    press(key);
+
+    const button = document.querySelector(`[data-key="${key}"]`);
+    button.classList.add('btn-pressed');
+    setTimeout(() => button.classList.remove('btn-pressed'), 100);
+});
+
+setTheme(load(THEME_KEY) === 'dark');
+showHistory();
+updateDisplay();
